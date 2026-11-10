@@ -1,9 +1,9 @@
+
 import json
 from collections import Counter
 
 from google import genai
 from google.genai import types
-
 
 from app.config.gemini import client, MODEL
 from app.schemas.question_schema import (
@@ -21,12 +21,14 @@ def generate_questions(
     instructions: str,
     question_config: dict,
     context: list[dict],
+    pyq_examples: list[str] | None = None,
     learning_history: dict | None = None
 ):
-    # Validate configuration
+
+    # 1. Validate configuration
     config = QuestionConfig.model_validate(question_config)
 
-    # Extract retrieved content
+    # 2. Extract study material
     context_text = [
         item["content"] for item in context
     ]
@@ -34,16 +36,17 @@ def generate_questions(
     if not context_text:
         raise ValueError("No relevant study material found")
 
-    # Build prompt
+    # 3. Build prompt
     user_prompt = build_user_prompt(
         topic=topic,
         instructions=instructions,
         question_config=config.model_dump(),
         context=context_text,
+        pyq_examples=pyq_examples,
         learning_history=learning_history
     )
 
-    # Generate questions using Gemini
+    # 4. Generate questions using Gemini
     response = client.models.generate_content(
         model=MODEL,
         contents=user_prompt,
@@ -54,11 +57,15 @@ def generate_questions(
         )
     )
 
-    # Validate generated response
-    result = QuestionResponse.model_validate_json(response.text)
+    # 5. Validate generated response
+    result = QuestionResponse.model_validate_json(
+        response.text
+    )
 
     if len(result.questions) != config.total_questions:
-        raise ValueError("Incorrect number of questions generated")
+        raise ValueError(
+            "Incorrect number of questions generated"
+        )
 
     actual_distribution = Counter(
         (q.type, q.marks) for q in result.questions
@@ -71,6 +78,8 @@ def generate_questions(
     )
 
     if actual_distribution != expected_distribution:
-        raise ValueError("Generated question distribution is incorrect")
+        raise ValueError(
+            "Generated question distribution is incorrect"
+        )
 
     return result

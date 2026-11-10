@@ -1,4 +1,5 @@
 from app.services.retriever import retrieve_context
+from app.services.pyq_retreiver import (retrieve_similar_pyqs)
 from app.services.question_generation import generate_questions
 
 
@@ -20,19 +21,29 @@ def generate_questions_controller(
         raise ValueError(
             "No relevant study material found for this topic."
         )
+    
+    # 2.Retrieve similar previous-year questions
+    pyq_examples = retrieve_similar_pyqs(
+        topic=topic,
+        course_id=course_id,
+        instructions=instructions,
+        top_k=5
+    )
 
-    # 2. Generate questions using Gemini
+    # 3. Generate questions using Gemini
     questions = generate_questions(
         topic=topic,
         instructions=instructions,
         question_config=question_config,
         context=context,
+        pyq_examples=pyq_examples,
         learning_history=learning_history
     )
 
     return {
-        "message": "Questions generated successfully",
+      "message": "Questions generated successfully",
         "course_id": course_id,
         "topic": topic,
+        "pyq_examples_used": len(pyq_examples),
         "questions": questions.model_dump()
     }
