@@ -16,7 +16,8 @@ def ingest_pyq_questions(
 
     for index, question in enumerate(questions):
 
-        question_text = question["question"]
+        
+        question_text = question["content"]
 
         embedding = embedding_model.encode(
             question_text

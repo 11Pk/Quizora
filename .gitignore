@@ -13,3 +13,5 @@ env/
 .env
 
 chroma_data/
+
+pyq_chroma_data/

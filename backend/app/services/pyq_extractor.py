@@ -52,7 +52,13 @@ def extract_pyq_questions(pdf_text: str):
             response_mime_type="application/json"
         )
     )
-
     result = json.loads(response.text)
 
-    return result["questions"]
+    if isinstance(result, dict):
+        questions = result.get("questions", [])
+    elif isinstance(result, list):
+        questions = result
+    else:
+        raise ValueError("Unexpected Gemini response format")
+
+    return questions

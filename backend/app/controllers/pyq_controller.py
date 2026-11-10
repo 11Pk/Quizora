@@ -5,7 +5,7 @@ from app.services.pyq_extractor import (
     extract_pyq_questions
 )
 
-from app.services.pyq_ingestion import ingest_pyqs
+from app.services.pyq_ingestion import ingest_pyq_questions
 
 
 def ingest_pyqs_controller(
@@ -24,7 +24,7 @@ def ingest_pyqs_controller(
         raise ValueError("No questions extracted from PDF")
 
     # 3. Store questions in PYQ Chroma collection
-    result = ingest_pyqs(
+    result = ingest_pyq_questions(
         course_id=course_id,
         year=year,
         questions=questions

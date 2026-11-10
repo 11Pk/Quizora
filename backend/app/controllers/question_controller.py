@@ -23,11 +23,11 @@ def generate_questions_controller(
         )
     
     # 2.Retrieve similar previous-year questions
+    # 2. Retrieve similar previous-year questions
     pyq_examples = retrieve_similar_pyqs(
         topic=topic,
         course_id=course_id,
-        instructions=instructions,
-        top_k=5
+        n_results=5
     )
 
     # 3. Generate questions using Gemini
