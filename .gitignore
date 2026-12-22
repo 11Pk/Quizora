@@ -15,3 +15,9 @@ env/
 chroma_data/
 
 pyq_chroma_data/
+
+# Next.js frontend
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
